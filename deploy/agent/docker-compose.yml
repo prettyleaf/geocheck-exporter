@@ -1,0 +1,19 @@
+services:
+  geocheck-agent:
+    image: ghcr.io/prettyleaf/geocheck-exporter:latest
+    container_name: geocheck-agent
+    command: agent
+    restart: unless-stopped
+    env_file: .env
+    # The checks must leave from the node's own address. Nothing is listened on.
+    network_mode: host
+    read_only: true
+    cap_drop: [ALL]
+    # Raw ICMP socket for the route checks.
+    cap_add: [NET_RAW]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,7 @@
+.git
+.github
+dashboards
+deploy
+docs
+bin
+**/.env

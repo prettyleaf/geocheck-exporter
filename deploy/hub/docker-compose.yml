@@ -1,0 +1,33 @@
+services:
+  geocheck-hub:
+    image: ghcr.io/prettyleaf/geocheck-exporter:latest
+    container_name: geocheck-hub
+    command: hub
+    restart: unless-stopped
+    env_file: .env
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      # Docker bypasses UFW: never 0.0.0.0. See HUB_BIND in .env.
+      - "${HUB_BIND:-127.0.0.1}:9103:9103"
+    networks:
+      - clickhouse
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9103/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# The network of the remnanode-exporter stack, where ClickHouse lives.
+networks:
+  clickhouse:
+    external: true
+    name: ${CLICKHOUSE_NETWORK:-remnanode-exporter_internal}

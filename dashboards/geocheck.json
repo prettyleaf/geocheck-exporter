@@ -1,0 +1,2238 @@
+{
+  "uid": "rw-geocheck",
+  "title": "Remnawave — Geocheck",
+  "description": "Which country services see each node in, whether they serve it, and what changed. Data: geocheck on every node.",
+  "tags": [
+    "remnawave",
+    "remnanode-exporter",
+    "geocheck"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 0,
+  "refresh": "5m",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "1m",
+      "5m",
+      "15m",
+      "1h"
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "ds",
+        "label": "ClickHouse",
+        "type": "datasource",
+        "query": "grafana-clickhouse-datasource",
+        "current": {},
+        "options": [],
+        "refresh": 1,
+        "hide": 0,
+        "includeAll": false,
+        "multi": false
+      },
+      {
+        "name": "node",
+        "label": "Node",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "${ds}"
+        },
+        "query": {
+          "refId": "node",
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT DISTINCT node FROM remnawave.geo_reports WHERE $__timeFilter(ts) ORDER BY node"
+        },
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "options": [],
+        "sort": 1,
+        "allValue": "node",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "service",
+        "label": "Service history",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "${ds}"
+        },
+        "query": {
+          "refId": "service",
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT DISTINCT name FROM remnawave.v_geo_current WHERE category = 'services' AND kind = 'country' ORDER BY name"
+        },
+        "refresh": 2,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "sort": 1,
+        "current": {
+          "selected": true,
+          "text": "Google",
+          "value": "Google"
+        }
+      },
+      {
+        "name": "category",
+        "label": "Changes in",
+        "type": "custom",
+        "query": "services,access,identity,consensus,geoip,cdn,ai,reputation,portal,path",
+        "multi": true,
+        "includeAll": false,
+        "current": {
+          "selected": true,
+          "text": [
+            "services",
+            "access",
+            "identity",
+            "consensus"
+          ],
+          "value": [
+            "services",
+            "access",
+            "identity",
+            "consensus"
+          ]
+        },
+        "options": [
+          {
+            "text": "services",
+            "value": "services",
+            "selected": true
+          },
+          {
+            "text": "access",
+            "value": "access",
+            "selected": true
+          },
+          {
+            "text": "identity",
+            "value": "identity",
+            "selected": true
+          },
+          {
+            "text": "consensus",
+            "value": "consensus",
+            "selected": true
+          },
+          {
+            "text": "geoip",
+            "value": "geoip",
+            "selected": false
+          },
+          {
+            "text": "cdn",
+            "value": "cdn",
+            "selected": false
+          },
+          {
+            "text": "ai",
+            "value": "ai",
+            "selected": false
+          },
+          {
+            "text": "reputation",
+            "value": "reputation",
+            "selected": false
+          },
+          {
+            "text": "portal",
+            "value": "portal",
+            "selected": false
+          },
+          {
+            "text": "path",
+            "value": "path",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Remnawave",
+      "type": "dashboards",
+      "tags": [
+        "remnanode-exporter"
+      ],
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "external link",
+      "tooltip": "",
+      "url": ""
+    }
+  ],
+  "fiscalYearStartMonth": 0,
+  "liveNow": false,
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Nodes reporting",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT count() AS nodes\nFROM remnawave.v_geo_nodes\nWHERE has([${node:sqlstring}], node)"
+        }
+      ],
+      "description": "Nodes whose agent has sent a report in the last two days.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Services off region",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT uniqExact(node, check_id) AS services\nFROM remnawave.v_geo_current\nWHERE mismatch = 1 AND has([${node:sqlstring}], node)"
+        }
+      ],
+      "description": "Services that place a node outside its expected country, over all nodes. The expected country is EXPECTED_REGION of the agent, or the one most sources agree on.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Services blocked",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT count() AS services\nFROM remnawave.v_geo_current\nWHERE ((category = 'access' AND value = 'blocked')\n    OR (kind = 'availability' AND value = 'no' AND family != 'ipv6' AND check_id != 'youtube_premium')) AND has([${node:sqlstring}], node)"
+        }
+      ],
+      "description": "Services that refuse to serve a node, over all nodes.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Nodes with captcha",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT uniqExact(node) AS nodes\nFROM remnawave.v_geo_current\nWHERE check_id = 'google_captcha' AND value = 'yes' AND has([${node:sqlstring}], node)"
+        }
+      ],
+      "description": "Nodes that get a captcha on Google Search.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Changes",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT uniqExact(ts, node, check_id, kind, old_value, new_value) AS changes\nFROM remnawave.geo_changes\nWHERE $__timeFilter(ts) AND has([${category:sqlstring}], category) AND has([${node:sqlstring}], node)"
+        }
+      ],
+      "description": "Confirmed changes in the selected time range and categories.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Oldest report",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT max(dateDiff('second', ts, now())) AS age\nFROM remnawave.v_geo_nodes\nWHERE has([${node:sqlstring}], node)"
+        }
+      ],
+      "description": "How long ago the quietest node reported. Agents report once an hour by default.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 10800
+              },
+              {
+                "color": "red",
+                "value": 21600
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Region by service",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT node, service, value\nFROM\n(\n    SELECT node, 'Expected' AS service, expected AS value, 0 AS position\n    FROM remnawave.v_geo_nodes\n    WHERE has([${node:sqlstring}], node)\n    UNION ALL\n    SELECT node, transform(name, ['Amazon Prime Video', 'Microsoft (Bing)', 'Ookla Speedtest', 'PlayStation', 'Google Search captcha', 'Reddit guest access', 'YouTube Premium', 'YouTube Music'], ['Prime', 'Bing', 'Ookla', 'PS Store', 'Captcha', 'Reddit guest', 'YT Premium', 'YT Music'], name) AS service,\n        concat(if(max(mismatch) = 1, '⚠ ', ''), arrayStringConcat(arrayDistinct(arrayMap(x -> x.2, arraySort(groupArray((family, value))))), ' / ')) AS region,\n        1 AS position\n    FROM remnawave.v_geo_current\n    WHERE category = 'services' AND kind = 'country' AND value != '' AND has([${node:sqlstring}], node)\n    GROUP BY node, service\n)\nORDER BY position, service, node"
+        }
+      ],
+      "description": "Country each service assigns to the node's address. Orange: not the expected one. Two codes: IPv4 / IPv6 disagree.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "color-text"
+            },
+            "filterable": false,
+            "inspect": false,
+            "minWidth": 62
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^⚠.*",
+                "result": {
+                  "color": "orange",
+                  "index": 0
+                }
+              }
+            }
+          ],
+          "noValue": "–"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "node\\service"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Node"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              },
+              {
+                "id": "mappings",
+                "value": []
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": []
+      },
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "rowField": "node",
+            "columnField": "service",
+            "valueField": "value",
+            "emptyValue": "null"
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Changes",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT ts, node, category, if(groupArray(toString(family)) = ['ipv6'], concat(name, ' (IPv6)'), toString(name)) AS check,\n    old_value AS old, if(max(mismatch) = 1, concat('⚠ ', new_value), new_value) AS new, any(detail) AS details\nFROM remnawave.geo_changes\nWHERE $__timeFilter(ts) AND has([${category:sqlstring}], category) AND has([${node:sqlstring}], node)\nGROUP BY ts, node, category, check_id, kind, name, old_value, new_value\nORDER BY ts DESC, node, check\nLIMIT 500"
+        }
+      ],
+      "description": "A change counts once it is seen in several reports in a row (CONFIRMATIONS of the hub). Pick categories at the top.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "inspect": false,
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "–"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ts"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Time"
+              },
+              {
+                "id": "unit",
+                "value": "time:DD.MM HH:mm"
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "node"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Node"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "category"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Category"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "services": {
+                        "text": "Service",
+                        "color": "text",
+                        "index": 0
+                      },
+                      "access": {
+                        "text": "Availability",
+                        "color": "text",
+                        "index": 1
+                      },
+                      "identity": {
+                        "text": "Address",
+                        "color": "text",
+                        "index": 2
+                      },
+                      "consensus": {
+                        "text": "Consensus",
+                        "color": "text",
+                        "index": 3
+                      },
+                      "geoip": {
+                        "text": "GeoIP",
+                        "color": "text",
+                        "index": 4
+                      },
+                      "cdn": {
+                        "text": "CDN",
+                        "color": "text",
+                        "index": 5
+                      },
+                      "ai": {
+                        "text": "AI API",
+                        "color": "text",
+                        "index": 6
+                      },
+                      "reputation": {
+                        "text": "Reputation",
+                        "color": "text",
+                        "index": 7
+                      },
+                      "portal": {
+                        "text": "OS check",
+                        "color": "text",
+                        "index": 8
+                      },
+                      "path": {
+                        "text": "Route",
+                        "color": "text",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "check"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Check"
+              },
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "old"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Was"
+              },
+              {
+                "id": "custom.width",
+                "value": 200
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "new"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Now"
+              },
+              {
+                "id": "custom.width",
+                "value": 200
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "^⚠.*",
+                      "result": {
+                        "color": "orange",
+                        "index": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "^(blocked|unreachable|intercepted)$",
+                      "result": {
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "^(restricted|detour)$",
+                      "result": {
+                        "color": "orange",
+                        "index": 2
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "^(available|reachable|direct)$",
+                      "result": {
+                        "color": "green",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "details"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Detail"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": []
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "ts": 0,
+              "node": 1,
+              "category": 2,
+              "check": 3,
+              "old": 4,
+              "new": 5,
+              "details": 6
+            },
+            "excludeByName": {},
+            "renameByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "state-timeline",
+      "title": "Region history: ${service}",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT ts AS time, node, concat(if(expected != '' AND value != expected, '⚠ ', ''), value) AS region\nFROM\n(\n    SELECT c.ts AS ts, c.node AS node, r.expected AS expected,\n        arrayStringConcat(arrayDistinct(arrayMap(x -> x.2, arraySort(groupArray((c.family, toString(c.value)))))), ' / ') AS value\n    FROM remnawave.geo_checks AS c\n    INNER JOIN remnawave.geo_reports AS r ON r.node = c.node AND r.ts = c.ts\n    WHERE $__timeFilter(c.ts) AND c.category = 'services' AND c.kind = 'country' AND c.value != ''\n        AND c.name = ${service:sqlstring} AND has([${node:sqlstring}], c.node)\n    GROUP BY ts, node, expected\n)\nORDER BY node, time"
+        }
+      ],
+      "description": "Raw answers of one service, unconfirmed ones included. Pick the service at the top.",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "node"
+            ],
+            "keepFields": false,
+            "naming": {
+              "asLabels": true
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.node}",
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 55,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisPlacement": "auto",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^⚠.*",
+                "result": {
+                  "color": "orange",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^[A-Z].*",
+                "result": {
+                  "color": "blue",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "alignValue": "center",
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Availability",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT node, transform(name, ['Amazon Prime Video', 'Microsoft (Bing)', 'Ookla Speedtest', 'PlayStation', 'Google Search captcha', 'Reddit guest access', 'YouTube Premium', 'YouTube Music'], ['Prime', 'Bing', 'Ookla', 'PS Store', 'Captcha', 'Reddit guest', 'YT Premium', 'YT Music'], name) AS service,\n    multiIf(check_id = 'google_captcha', if(value = 'yes', 'captcha', 'none'), value = 'yes', 'available', value = 'no', 'blocked', value) AS value\nFROM remnawave.v_geo_current\nWHERE (category = 'access' OR (category = 'services' AND kind IN ('availability', 'blocked') AND check_id != 'youtube_premium'))\n    AND family != 'ipv6' AND value != '' AND has([${node:sqlstring}], node)\nORDER BY category, service, node"
+        }
+      ],
+      "description": "Whether the service will actually serve this address, which is not the same as the country it sees. Empty: the check got no answer yet.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "color-text"
+            },
+            "filterable": false,
+            "inspect": false,
+            "minWidth": 85
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "available": {
+                  "text": "● open",
+                  "color": "green",
+                  "index": 0
+                },
+                "restricted": {
+                  "text": "● limited",
+                  "color": "orange",
+                  "index": 1
+                },
+                "blocked": {
+                  "text": "● blocked",
+                  "color": "red",
+                  "index": 2
+                },
+                "captcha": {
+                  "text": "● captcha",
+                  "color": "orange",
+                  "index": 3
+                },
+                "none": {
+                  "text": "● none",
+                  "color": "green",
+                  "index": 4
+                }
+              }
+            }
+          ],
+          "noValue": "–"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "node\\service"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Node"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              },
+              {
+                "id": "mappings",
+                "value": []
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": []
+      },
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "rowField": "node",
+            "columnField": "service",
+            "valueField": "value",
+            "emptyValue": "null"
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Nodes",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT node, ts AS last_report, ipv4, ipv6, concat('AS', toString(asn), ' ', as_name) AS network, expected,\n    concat(country, ' ', toString(round(country_percent)), '%') AS consensus, rep_type AS type, rep_risk AS risk,\n    arrayStringConcat(rep_flags, ', ') AS flags, arrayStringConcat(arrayDistinct(alerts), ', ') AS warnings, path_score AS directness\nFROM remnawave.v_geo_nodes\nWHERE has([${node:sqlstring}], node)\nORDER BY node"
+        }
+      ],
+      "description": "Consensus: the country most sources name and how many of them do. Risk and flags: proxycheck.io. Directness: geocheck's score for the routes to major networks, 100 is best. Warnings: a tunnel on the default route or intercepted DNS.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "inspect": false,
+            "minWidth": 60
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "–"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "node"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Node"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "last_report"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Last report"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ipv4"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "IPv4"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ipv6"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "IPv6"
+              },
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "network"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Network"
+              },
+              {
+                "id": "custom.width",
+                "value": 220
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "expected"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Expected"
+              },
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "consensus"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Consensus"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "type"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Type"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "risk"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Risk"
+              },
+              {
+                "id": "custom.width",
+                "value": 75
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 34
+                    },
+                    {
+                      "color": "red",
+                      "value": 67
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "flags"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Flags"
+              },
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "warnings"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Warnings"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": ".+",
+                      "result": {
+                        "color": "red",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "directness"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Directness"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 50
+                    },
+                    {
+                      "color": "text",
+                      "value": 75
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": []
+      }
+    },
+    {
+      "id": 13,
+      "type": "row",
+      "title": "GeoIP databases",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 51,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 12,
+          "type": "table",
+          "title": "GeoIP databases that disagree",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 52,
+            "w": 24,
+            "h": 10
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-clickhouse-datasource",
+                "uid": "${ds}"
+              },
+              "editorType": "sql",
+              "format": 1,
+              "pluginVersion": "4.5.1",
+              "rawSql": "SELECT s.node AS node, any(n.expected) AS expected, countIf(s.value = n.expected) AS agree, count() AS total,\n    arrayStringConcat(arraySort(groupUniqArrayIf(concat(s.name, ' ', s.value), s.value != n.expected)), ', ') AS others\nFROM remnawave.v_geo_current AS s\nINNER JOIN remnawave.v_geo_nodes AS n ON n.node = s.node\nWHERE s.category = 'geoip' AND s.value != '' AND has([${node:sqlstring}], s.node)\nGROUP BY s.node\nORDER BY node"
+            }
+          ],
+          "description": "Databases that place the node elsewhere. IPv4 and IPv6 answers are counted separately.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "filterable": true,
+                "inspect": false,
+                "minWidth": 60
+              },
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "mappings": [],
+              "noValue": "–"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "node"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Node"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 130
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "expected"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Expected"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 95
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "agree"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Agree"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 80
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "total"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Of"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 70
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "others"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Others say"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "sortBy": []
+          }
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "row",
+      "title": "AI APIs",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 52,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 14,
+          "type": "table",
+          "title": "AI API endpoints",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 53,
+            "w": 24,
+            "h": 10
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-clickhouse-datasource",
+                "uid": "${ds}"
+              },
+              "editorType": "sql",
+              "format": 1,
+              "pluginVersion": "4.5.1",
+              "rawSql": "SELECT node, name AS api, value\nFROM remnawave.v_geo_current\nWHERE category = 'ai' AND value != '' AND has([${node:sqlstring}], node)\nORDER BY api, node"
+            }
+          ],
+          "description": "Whether the API answers this address at all; no key is used.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "color-text"
+                },
+                "filterable": false,
+                "inspect": false,
+                "minWidth": 85
+              },
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "reachable": {
+                      "text": "● open",
+                      "color": "green",
+                      "index": 0
+                    },
+                    "blocked": {
+                      "text": "● blocked",
+                      "color": "red",
+                      "index": 1
+                    }
+                  }
+                }
+              ],
+              "noValue": "–"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "node\\api"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Node"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 130
+                  },
+                  {
+                    "id": "mappings",
+                    "value": []
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "sortBy": []
+          },
+          "transformations": [
+            {
+              "id": "groupingToMatrix",
+              "options": {
+                "rowField": "node",
+                "columnField": "api",
+                "valueField": "value",
+                "emptyValue": "null"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "row",
+      "title": "Routes",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 16,
+          "type": "table",
+          "title": "Route to major networks",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 54,
+            "w": 24,
+            "h": 10
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-clickhouse-datasource",
+                "uid": "${ds}"
+              },
+              "editorType": "sql",
+              "format": 1,
+              "pluginVersion": "4.5.1",
+              "rawSql": "SELECT node, replaceAll(toString(check_id), '_', ' ') AS target, concat(argMax(value, ts), ' ', toString(round(argMax(rtt_ms, ts)))) AS value\nFROM remnawave.geo_checks\nWHERE category = 'path' AND ts > now() - INTERVAL 2 DAY AND has([${node:sqlstring}], node)\nGROUP BY node, target\nORDER BY target, node"
+            }
+          ],
+          "description": "How the node reaches each network in the latest report, and the round trip in ms. peered: through a regional exchange; detour: far longer than it should be; intercepted: something answers on the destination's behalf.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "color-text"
+                },
+                "filterable": false,
+                "inspect": false,
+                "minWidth": 90
+              },
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "mappings": [
+                {
+                  "type": "regex",
+                  "options": {
+                    "pattern": "^transit.*",
+                    "result": {
+                      "color": "yellow",
+                      "index": 0
+                    }
+                  }
+                },
+                {
+                  "type": "regex",
+                  "options": {
+                    "pattern": "^detour.*",
+                    "result": {
+                      "color": "orange",
+                      "index": 1
+                    }
+                  }
+                },
+                {
+                  "type": "regex",
+                  "options": {
+                    "pattern": "^(intercepted|unreachable).*",
+                    "result": {
+                      "color": "red",
+                      "index": 2
+                    }
+                  }
+                }
+              ],
+              "noValue": "–"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "node\\target"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Node"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 130
+                  },
+                  {
+                    "id": "mappings",
+                    "value": []
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "sortBy": []
+          },
+          "transformations": [
+            {
+              "id": "groupingToMatrix",
+              "options": {
+                "rowField": "node",
+                "columnField": "target",
+                "valueField": "value",
+                "emptyValue": "null"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "row",
+      "title": "Checks without an answer",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 54,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 18,
+          "type": "table",
+          "title": "Checks without an answer",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 55,
+            "w": 24,
+            "h": 10
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-clickhouse-datasource",
+                "uid": "${ds}"
+              },
+              "editorType": "sql",
+              "format": 1,
+              "pluginVersion": "4.5.1",
+              "rawSql": "SELECT node, category, name, family, value AS last_known, since, error\nFROM remnawave.v_geo_current\nWHERE error != '' AND has([${node:sqlstring}], node)\nORDER BY node, category, name"
+            }
+          ],
+          "description": "Failed in the latest report. The last known value stays in force; a failed check never counts as a change.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "filterable": true,
+                "inspect": false,
+                "minWidth": 60
+              },
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "mappings": [],
+              "noValue": "–"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "node"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Node"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 130
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "category"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Category"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 120
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "services": {
+                            "text": "Service",
+                            "color": "text",
+                            "index": 0
+                          },
+                          "access": {
+                            "text": "Availability",
+                            "color": "text",
+                            "index": 1
+                          },
+                          "identity": {
+                            "text": "Address",
+                            "color": "text",
+                            "index": 2
+                          },
+                          "consensus": {
+                            "text": "Consensus",
+                            "color": "text",
+                            "index": 3
+                          },
+                          "geoip": {
+                            "text": "GeoIP",
+                            "color": "text",
+                            "index": 4
+                          },
+                          "cdn": {
+                            "text": "CDN",
+                            "color": "text",
+                            "index": 5
+                          },
+                          "ai": {
+                            "text": "AI API",
+                            "color": "text",
+                            "index": 6
+                          },
+                          "reputation": {
+                            "text": "Reputation",
+                            "color": "text",
+                            "index": 7
+                          },
+                          "portal": {
+                            "text": "OS check",
+                            "color": "text",
+                            "index": 8
+                          },
+                          "path": {
+                            "text": "Route",
+                            "color": "text",
+                            "index": 9
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "name"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Check"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 200
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "family"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Family"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 80
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "last_known"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Last known"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 110
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "since"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Since"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "time:DD.MM HH:mm"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 120
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "error"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Error"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "sortBy": []
+          }
+        }
+      ]
+    }
+  ]
+}
